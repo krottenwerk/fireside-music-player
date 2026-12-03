@@ -1,0 +1,3 @@
+# The music stays on your own computer and never goes to GitHub
+music/*
+!music/.gitkeep

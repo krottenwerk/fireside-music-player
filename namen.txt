@@ -1,0 +1,6 @@
+# Namens-Korrekturen fuer Kuenstler
+# Links der Pixabay-Name (wie im Dateinamen), rechts so, wie er im Player stehen soll.
+# Danach einfach playlist-aktualisieren.bat starten.
+
+nakaradaalexander = Nakarada Alexander
+guilhermebernardes = Guilherme Bernardes
