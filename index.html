@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<!--
+  Fireside Music Player · by Krottenwerk
+  A live "now playing" turntable for OBS. Open as a Browser Source (Local file).
+  Looks:  index.html?look=compact  |  index.html?look=alpha  |  index.html?look=box
+  More:   &shuffle=1  (random order)   &vol=0.6  (volume 0..1)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fireside Music Player</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --brass:#f6cf7a; --brass2:#c9a06a; --ember:#f08a2e; --glow:#ff5400; --cream:#fff1dc; --muted:#f2bc82; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:transparent; overflow:hidden; }
+  body { color:var(--cream); font-family:Montserrat, "Segoe UI", sans-serif; }
+
+  /* the player is 780 x 300 px; scale it in OBS if you need it bigger or smaller */
+  .stage { position:relative; width:780px; height:300px; display:flex; align-items:center; gap:34px; padding:0 34px; }
+  .look-compact .stage { background:radial-gradient(ellipse 60% 70% at 40% 110%, rgba(240,110,30,.30), transparent 70%), #1a120d;
+                         border:1px solid rgba(246,207,122,.25); border-radius:14px; }
+  .look-box .stage { width:1008px; height:600px; padding:0 70px; gap:50px;
+                     background:radial-gradient(ellipse 60% 55% at 45% 100%, rgba(240,110,30,.28), transparent 70%), #1a120d; }
+  .look-box .left { width:420px; }
+  .look-alpha .stage { background:transparent; }
+
+  .left { width:300px; flex:none; }
+  .deck { width:100%; aspect-ratio:1.33; position:relative; border-radius:14px; background:#141010;
+          border:1.5px solid var(--brass); box-shadow:0 14px 34px rgba(0,0,0,.55); }
+  .platter { position:absolute; left:6%; top:7%; height:86%; aspect-ratio:1; border-radius:50%;
+             background:repeating-radial-gradient(circle, #0a0807 0 3px, #15100d 3px 4px); box-shadow:inset 0 0 0 2px #221a14; }
+  .platter.spin { animation:spin 1.8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .label { position:absolute; inset:34%; border-radius:50%; background:#281a10; border:1.5px solid var(--brass);
+           display:flex; align-items:center; justify-content:center; }
+  .label::after { content:""; position:absolute; width:6%; height:6%; border-radius:50%; background:#0a0807; }
+  .flame { width:34%; transform-origin:50% 90%; transition:transform .06s linear; filter:drop-shadow(0 0 6px rgba(255,84,0,.7)); }
+  .arm { position:absolute; right:15.5%; top:8%; width:9%; aspect-ratio:1; }
+  .pivot { position:absolute; inset:0; border-radius:50%; background:#2a2420; border:1.5px solid var(--brass); z-index:2; }
+  .rod { position:absolute; left:50%; top:50%; width:5px; margin-left:-2.5px; height:588%; border-radius:3px;
+         background:linear-gradient(var(--brass), var(--brass2)); transform-origin:50% 0; transform:rotate(4deg); transition:transform 1.2s ease; }
+  .cw { position:absolute; left:50%; top:-34px; width:18px; height:26px; margin-left:-9px; border-radius:4px;
+        background:linear-gradient(90deg, #8a6a3c, var(--brass), #8a6a3c); }
+  .shell { position:absolute; top:100%; left:50%; width:5px; height:20px; margin-left:-2.5px; transform-origin:50% 0;
+           transform:rotate(26deg); background:var(--brass); border-radius:2px; }
+  .shell::after { content:""; position:absolute; top:12px; left:50%; width:15px; height:20px; margin-left:-7.5px;
+                  background:var(--brass); border-radius:3px 3px 5px 5px; box-shadow:inset 0 -5px 0 #8a6a3c; }
+  .lamp { position:absolute; right:7%; bottom:8%; width:7%; height:6%; border-radius:3px; background:#1c130d;
+          display:flex; align-items:center; justify-content:center; }
+  .lamp i { width:28%; aspect-ratio:1; border-radius:50%; background:#5a2a10; transition:.3s; }
+  .lamp.on i { background:var(--ember); box-shadow:0 0 10px var(--glow); }
+  .credit { margin-top:9px; font-size:12px; letter-spacing:.04em; color:rgba(242,188,130,.7); }
+
+  .info { flex:1; min-width:0; }
+  .title { font-family:Fraunces, Georgia, serif; font-style:italic; font-weight:500; font-size:30px; color:var(--cream);
+           white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  .artist { font-weight:600; font-size:17px; color:var(--muted); margin-top:4px; text-shadow:0 2px 6px rgba(0,0,0,.6); }
+  .time { font-weight:600; font-size:17px; margin-top:24px; font-variant-numeric:tabular-nums; text-shadow:0 2px 6px rgba(0,0,0,.6); }
+  .bar { height:4px; margin-top:10px; background:rgba(246,207,122,.15); border-radius:2px; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--ember), var(--brass)); }
+  .look-box .title { font-size:38px; } .look-box .artist, .look-box .time { font-size:20px; }
+
+  /* only in a normal browser: browsers need one click before they play sound */
+  .start { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.55);
+           font-size:16px; cursor:pointer; }
+  .start.show { display:flex; }
+  .start span { padding:12px 24px; border-radius:8px; background:var(--brass); color:#1a0f08; font-weight:600; }
+  .msg { position:fixed; left:10px; bottom:10px; font-size:13px; color:#ff8a70; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="left">
+    <div class="deck">
+      <div class="platter" id="platter">
+        <div class="label">
+          <svg class="flame" id="flame" viewBox="340 20 490 1020"><defs><linearGradient id="fg" x1="529.56" y1="977.16" x2="529.56" y2="480.43" gradientUnits="userSpaceOnUse"><stop offset=".17" stop-color="#f6cf7a"/><stop offset=".29" stop-color="#f6c873"/><stop offset=".44" stop-color="#f7b762"/><stop offset=".62" stop-color="#f99a45"/><stop offset=".81" stop-color="#fc721e"/><stop offset=".94" stop-color="#ff5400"/></linearGradient></defs><path fill="#ff5400" d="M565.73,1029c19.42-2.92,38.44-8.11,56.32-16.24,82.45-37.47,202.61-129.91,189.75-348.55-19.4-329.76-178.95-626.21-178.95-626.21,0,0-66.27,59.76-141.08,155.29-34.56-46.75-56.92-74.5-56.92-74.5,0,0-51.52,375.94-133.2,568.46-77.73,183.22,66.63,371.99,241.46,345.15l22.62-3.4Z"/><path fill="url(#fg)" d="M539.18,974.19c9.67-1.45,19.15-4.04,28.06-8.09,41.08-18.67,100.95-64.72,94.54-173.66-9.66-164.3-89.16-312-89.16-312,0,0-33.02,29.77-70.29,77.37-17.22-23.29-28.36-37.12-28.36-37.12,0,0-25.67,187.31-66.36,283.23-38.73,91.29,33.2,185.34,120.3,171.96l11.27-1.69Z"/></svg>
+        </div>
+      </div>
+      <div class="arm"><div class="rod" id="rod"><div class="cw"></div><div class="shell"></div></div><div class="pivot"></div></div>
+      <div class="lamp" id="lamp"><i></i></div>
+    </div>
+    <div class="credit" id="credit"></div>
+  </div>
+  <div class="info">
+    <div class="title" id="title">Fireside Music Player</div>
+    <div class="artist" id="artist"></div>
+    <div class="time" id="time">0:00 / 0:00</div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+</div>
+<div class="start" id="start"><span>Click to start the music</span></div>
+<div class="msg" id="msg"></div>
+
+<script src="playlist.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const cfg = window.PLAYLIST || { songs: [] };
+  const wanted = q.get("look") || cfg.look;
+  const look = ["box", "compact", "alpha"].includes(wanted) ? wanted : "compact";
+  document.body.classList.add("look-" + look);
+  let songs = (cfg.songs || []).map(s => ({ title: s[0], artist: s[1] || "", file: s[2], len: 0 }));
+  if (!songs.length) { $("msg").textContent = "playlist.js has no songs yet."; return; }
+  if (q.get("shuffle") === "1") songs.sort(() => Math.random() - 0.5);
+  $("credit").textContent = cfg.credit || "";
+
+  const audio = new Audio();
+  audio.preload = "auto";
+  audio.volume = Math.max(0, Math.min(1, parseFloat(q.get("vol") || "1")));
+  let idx = 0, offsets = [], total = 0, analyser = null, data = null;
+
+  function fmt(t) {
+    t = Math.max(0, Math.floor(t));
+    const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = String(t % 60).padStart(2, "0");
+    return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+  }
+  function recalc() {
+    offsets = []; total = 0;
+    songs.forEach(s => { offsets.push(total); total += s.len; });
+  }
+  // read the length of every song once, for the total time and the bar
+  function probe(s) {
+    return new Promise(res => {
+      const a = new Audio(); a.preload = "metadata";
+      a.onloadedmetadata = () => { s.len = isFinite(a.duration) ? a.duration : 0; res(); };
+      a.onerror = () => { s.missing = true; res(); };
+      a.src = "music/" + s.file;
+    });
+  }
+  function load(i) {
+    idx = (i + songs.length) % songs.length;
+    const s = songs[idx];
+    if (s.missing) { $("msg").textContent = "Missing file: music/" + s.file; return load(idx + 1); }
+    $("title").textContent = s.title; $("artist").textContent = s.artist;
+    audio.src = "music/" + s.file;
+    return audio.play();
+  }
+  function setOn(on) {
+    $("platter").classList.toggle("spin", on);
+    $("lamp").classList.toggle("on", on);
+    if (!on) { $("rod").style.transform = "rotate(4deg)"; $("flame").style.transform = ""; }
+  }
+  function initAnalyser() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaElementSource(audio);
+      analyser = ctx.createAnalyser(); analyser.fftSize = 256;
+      data = new Uint8Array(analyser.frequencyBinCount);
+      src.connect(analyser); analyser.connect(ctx.destination);
+      if (ctx.state === "suspended") ctx.resume();
+    } catch (e) { analyser = null; }
+  }
+  function tick() {
+    const s = songs[idx], e = audio.currentTime || 0;
+    const len = s.len || audio.duration || 0;
+    const done = (offsets[idx] || 0) + Math.min(e, len || e);
+    $("time").textContent = `${fmt(done)} / ${fmt(total)}`;
+    $("bar").style.width = (total ? Math.min(100, done / total * 100) : 0) + "%";
+    if (!audio.paused) {
+      const p = len ? Math.min(1, e / len) : 0;
+      $("rod").style.transform = `rotate(${23.5 + p * 19.5}deg)`;
+      if (analyser) {
+        analyser.getByteFrequencyData(data);
+        let sum = 0; for (let k = 0; k < 24; k++) sum += data[k];
+        const lvl = sum / (24 * 255);
+        $("flame").style.transform = `scale(${1 + lvl * 0.45}, ${1 + lvl * 0.7})`;
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  audio.addEventListener("playing", () => setOn(true));
+  audio.addEventListener("pause", () => setOn(false));
+  audio.addEventListener("ended", () => load(idx + 1));   // the playlist loops forever
+
+  async function start() {
+    $("start").classList.remove("show");
+    // the dancing flame needs to read the music; a page opened straight from the disk (file://) is not allowed to,
+    // so there the music plays and the flame stays calm. In OBS (Local file) it dances.
+    if (!analyser && location.protocol !== "file:") initAnalyser();
+    try { await load(idx); } catch (e) { $("start").classList.add("show"); }
+  }
+  $("start").onclick = start;
+
+  Promise.all(songs.map(probe)).then(() => {
+    recalc();
+    requestAnimationFrame(tick);
+    start();
+  });
+})();
+</script>
+</body>
+</html>

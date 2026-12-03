@@ -1,0 +1,41 @@
+// Wird von playlist-aktualisieren.bat neu geschrieben. Titel und Künstler darfst du hier
+// trotzdem von Hand ändern, sie bleiben beim nächsten Durchlauf erhalten.
+window.PLAYLIST = {
+  look: "compact",
+  credit: "Music: Pixabay",
+  songs: [
+    ["90S Hip Hop Background Drum And Bass Loop", "musinova", "90S Hip Hop Background Drum And Bass Loop - musinova.mp3"],
+    ["Boismortier Joseph Bodin De Op 35 No 5B Medieval Music", "nesrality", "Boismortier Joseph Bodin De Op 35 No 5B Medieval Music - nesrality.mp3"],
+    ["Celtic Moon Loop 1", "abydos_music", "Celtic Moon Loop 1 - abydos_music.mp3"],
+    ["Chill Hip Hop", "kulakovka", "Chill Hip Hop - kulakovka.mp3"],
+    ["Chill Trip Hop Drum And Bass", "musinova", "Chill Trip Hop Drum And Bass - musinova.mp3"],
+    ["Dark Medieval European Instrumental", "desifreemusic", "Dark Medieval European Instrumental - desifreemusic.mp3"],
+    ["Dark Urban Hip Hop Drum And Bass", "musinova", "Dark Urban Hip Hop Drum And Bass - musinova.mp3"],
+    ["Dnieper Sopilka Flute", "vjgalaxy", "Dnieper Sopilka Flute - vjgalaxy.mp3"],
+    ["Dreamy Lo Fi Trip Hop Drum And Bass", "musinova", "Dreamy Lo Fi Trip Hop Drum And Bass - musinova.mp3"],
+    ["Fantasy Sopilka Flute Theme", "vjgalaxy", "Fantasy Sopilka Flute Theme - vjgalaxy.mp3"],
+    ["Good Night Lofi Cozy Chill Music", "fassounds", "Good Night Lofi Cozy Chill Music - fassounds.mp3"],
+    ["Guinevere 1 Min Edit Medieval Fantasy Music", "kaazoom", "Guinevere 1 Min Edit Medieval Fantasy Music - kaazoom.mp3"],
+    ["jonasblakewood-lofi-hip-hop-lofi-hip-hop-music-546996 (1)", "", "jonasblakewood-lofi-hip-hop-lofi-hip-hop-music-546996 (1).mp3"],
+    ["Lo Fi Music Loop Sentimental Jazzy Love", "sonican", "Lo Fi Music Loop Sentimental Jazzy Love - sonican.mp3"],
+    ["Lofi Background", "blesksound", "Lofi Background - blesksound.mp3"],
+    ["Lofi Hip Hop", "leberch", "Lofi Hip Hop - leberch.mp3"],
+    ["Lofi Hip Hop", "sub_clair", "Lofi Hip Hop - sub_clair.mp3"],
+    ["Lofi Hip Hop", "velariomusic", "Lofi Hip Hop - velariomusic.mp3"],
+    ["Lofi Hip Hop", "zephiramusic", "Lofi Hip Hop - zephiramusic.mp3"],
+    ["Lofi Hip Hop Lofi Hip Hop Music", "jonasblakewood", "Lofi Hip Hop Lofi Hip Hop Music - jonasblakewood.mp3"],
+    ["Lofi Hip Hops", "zephiramusic", "Lofi Hip Hops - zephiramusic.mp3"],
+    ["Morgan Lofi Hip Hop Jazzy Coffee Shop", "alex", "Morgan Lofi Hip Hop Jazzy Coffee Shop - alex.mp3"],
+    ["Morgan Lofi Hip Hop Mellow Restaurant", "alex", "Morgan Lofi Hip Hop Mellow Restaurant - alex.mp3"],
+    ["Neo Soul Chill Beat Drum And Bass Loop", "musinova", "Neo Soul Chill Beat Drum And Bass Loop - musinova.mp3"],
+    ["Neo Soul Lo Fi Groove Drum And Bass", "musinova", "Neo Soul Lo Fi Groove Drum And Bass - musinova.mp3"],
+    ["Relaxed Lo Fi Trip Hop Drum And Bass", "musinova", "Relaxed Lo Fi Trip Hop Drum And Bass - musinova.mp3"],
+    ["Relaxed Trip Jungle Chill Drum And Bass", "musinova", "Relaxed Trip Jungle Chill Drum And Bass - musinova.mp3"],
+    ["Sensual Trip Hop Drum And Bass", "musinova", "Sensual Trip Hop Drum And Bass - musinova.mp3"],
+    ["Soft Mellow Lo Fi Hip Hop Drum And Bass Loop", "musinova", "Soft Mellow Lo Fi Hip Hop Drum And Bass Loop - musinova.mp3"],
+    ["Spirit Blossom", "romanbelov", "Spirit Blossom - romanbelov.mp3"],
+    ["Studio Music Mystic Forest Dance", "lp", "Studio Music Mystic Forest Dance - lp.mp3"],
+    ["Sword 13", "its_tigri", "Sword 13 - its_tigri.mp3"],
+    ["Uplifting Lo Fi House Drum And Bass", "musinova", "Uplifting Lo Fi House Drum And Bass - musinova.mp3"]
+  ]
+};
