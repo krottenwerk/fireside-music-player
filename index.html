@@ -107,42 +107,40 @@
   if (q.get("shuffle") === "1") songs.sort(() => Math.random() - 0.5);
   $("credit").textContent = cfg.credit || "";
 
-  const audio = new Audio();
-  audio.preload = "auto";
+const audio = new Audio();
+  audio.preload = "metadata";
   audio.volume = Math.max(0, Math.min(1, parseFloat(q.get("vol") || "1")));
-  let idx = 0, offsets = [], total = 0, analyser = null, data = null;
+  let idx = 0, analyser = null, data = null;
 
   function fmt(t) {
-    t = Math.max(0, Math.floor(t));
+    if (!isFinite(t) || t < 0) return "0:00";
+    t = Math.floor(t);
     const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = String(t % 60).padStart(2, "0");
     return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
   }
-  function recalc() {
-    offsets = []; total = 0;
-    songs.forEach(s => { offsets.push(total); total += s.len; });
-  }
-  // read the length of every song once, for the total time and the bar
-  function probe(s) {
-    return new Promise(res => {
-      const a = new Audio(); a.preload = "metadata";
-      a.onloadedmetadata = () => { s.len = isFinite(a.duration) ? a.duration : 0; res(); };
-      a.onerror = () => { s.missing = true; res(); };
-      a.src = "music/" + s.file;
-    });
-  }
+
   function load(i) {
     idx = (i + songs.length) % songs.length;
     const s = songs[idx];
-    if (s.missing) { $("msg").textContent = "Missing file: music/" + s.file; return load(idx + 1); }
-    $("title").textContent = s.title; $("artist").textContent = s.artist;
-    audio.src = "music/" + s.file;
+    $("title").textContent = s.title;
+    $("artist").textContent = s.artist;
+    $("time").textContent = "0:00 / 0:00";
+    $("bar").style.width = "0%";
+    audio.src = "music/" + encodeURIComponent(s.file);
     return audio.play();
   }
+
+  audio.onerror = () => {
+    $("msg").textContent = "Missing file: music/" + songs[idx].file;
+    setTimeout(() => load(idx + 1), 1000);
+  };
+
   function setOn(on) {
     $("platter").classList.toggle("spin", on);
     $("lamp").classList.toggle("on", on);
     if (!on) { $("rod").style.transform = "rotate(4deg)"; $("flame").style.transform = ""; }
   }
+
   function initAnalyser() {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -153,14 +151,15 @@
       if (ctx.state === "suspended") ctx.resume();
     } catch (e) { analyser = null; }
   }
+
   function tick() {
-    const s = songs[idx], e = audio.currentTime || 0;
-    const len = s.len || audio.duration || 0;
-    const done = (offsets[idx] || 0) + Math.min(e, len || e);
-    $("time").textContent = `${fmt(done)} / ${fmt(total)}`;
-    $("bar").style.width = (total ? Math.min(100, done / total * 100) : 0) + "%";
+    const e = audio.currentTime || 0;
+    const len = isFinite(audio.duration) ? audio.duration : 0;
+    $("time").textContent = `${fmt(e)} / ${fmt(len)}`;
+    $("bar").style.width = (len > 0 ? Math.min(100, (e / len) * 100) : 0) + "%";
+
     if (!audio.paused) {
-      const p = len ? Math.min(1, e / len) : 0;
+      const p = len > 0 ? Math.min(1, e / len) : 0;
       $("rod").style.transform = `rotate(${23.5 + p * 19.5}deg)`;
       if (analyser) {
         analyser.getByteFrequencyData(data);
@@ -171,24 +170,20 @@
     }
     requestAnimationFrame(tick);
   }
+
   audio.addEventListener("playing", () => setOn(true));
   audio.addEventListener("pause", () => setOn(false));
-  audio.addEventListener("ended", () => load(idx + 1));   // the playlist loops forever
+  audio.addEventListener("ended", () => load(idx + 1));
 
   async function start() {
     $("start").classList.remove("show");
-    // the dancing flame needs to read the music; a page opened straight from the disk (file://) is not allowed to,
-    // so there the music plays and the flame stays calm. In OBS (Local file) it dances.
     if (!analyser && location.protocol !== "file:") initAnalyser();
     try { await load(idx); } catch (e) { $("start").classList.add("show"); }
   }
   $("start").onclick = start;
 
-  Promise.all(songs.map(probe)).then(() => {
-    recalc();
-    requestAnimationFrame(tick);
-    start();
-  });
+  requestAnimationFrame(tick);
+  start();
 })();
 </script>
 </body>
